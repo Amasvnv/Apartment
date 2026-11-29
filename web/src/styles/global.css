@@ -4829,15 +4829,19 @@ a {
     margin: 0 !important;
   }
 
+  /* ໃບບິນໜຶ່ງໃບ = ໜຶ່ງໜ້າ A4:
+     ພື້ນທີ່ພິມແມ່ນ 297 - 10 - 10 = 277mm. ຕັ້ງ box-sizing ໃຫ້ຂອບລວມຢູ່ໃນ 272mm
+     (ເຜື່ອ 5mm ກັນການລົ້ນໜ້າ) ແລະ ຫຍໍ້ຂະໜາດຕົວໜັງສື/ໄລຍະຫ່າງໃຫ້ເນື້ອຫາລົງໃນໜ້າດຽວ. */
   .rcp-paper {
+    box-sizing: border-box !important;
     border: none !important;
     border-radius: 0 !important;
     max-width: none !important;
     padding: 0 !important;
-    min-height: 277mm !important;
+    min-height: 272mm !important;
     display: flex;
     flex-direction: column;
-    font-size: 13px;
+    font-size: 12px;
     break-inside: avoid;
     page-break-inside: avoid;
     -webkit-print-color-adjust: exact;
@@ -4851,6 +4855,95 @@ a {
   .bill-paper,
   .receipt-paper {
     border-top: 3px solid #1663c4 !important;
+  }
+
+  /* ຫຍໍ້ໄລຍະຫ່າງພາຍໃນໃບບິນ ໃຫ້ທັງໃບ (ລວມຂໍ້ກຳນົດທ້າຍໃບ) ລົງໃນໜ້າ A4 ດຽວ */
+  .rcp-head {
+    gap: 14px;
+  }
+
+  .rcp-logo {
+    width: 52px;
+    height: 52px;
+  }
+
+  .rcp-meta {
+    margin-top: 10px;
+  }
+
+  .rcp-meta-cell {
+    padding: 7px 12px;
+  }
+
+  .rcp-rates {
+    margin-top: 8px;
+  }
+
+  .rcp-rate {
+    padding: 6px 10px;
+  }
+
+  .rcp-body {
+    margin-top: 9px;
+    gap: 14px;
+  }
+
+  .rcp-payee {
+    padding: 8px 12px;
+  }
+
+  .rcp-table {
+    margin-top: 4px;
+  }
+
+  .rcp-table tbody td {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .rcp-sum {
+    padding: 9px 12px;
+    gap: 6px;
+  }
+
+  .rcp-sum-paid {
+    padding: 7px 9px;
+  }
+
+  .rcp-sum-paid-value {
+    font-size: 20px;
+  }
+
+  .rcp-scan {
+    padding: 7px 10px;
+  }
+
+  .rcp-note {
+    margin-top: 9px;
+    padding: 7px 12px 8px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .rcp-note-head {
+    padding-bottom: 4px;
+    margin-bottom: 5px;
+  }
+
+  .rcp-note-title {
+    font-size: 12.5px;
+  }
+
+  .rcp-note-text {
+    font-size: 11px;
+    line-height: 1.36;
+    margin-bottom: 3px;
+  }
+
+  .rcp-thanks {
+    font-size: 11px;
+    margin-top: 7px;
+    padding-top: 6px;
   }
 }
 
