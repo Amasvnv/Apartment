@@ -17,8 +17,9 @@ import {
   residentPeople,
   residentRoomCount,
   serviceCostFor,
-  tenantOfRoom,
+  tenantForInvoice,
   tenantPeople,
+  tenantsForMonth,
   trashCostFor,
   waterCostFor
 } from "../lib/compute";
@@ -37,9 +38,11 @@ export default function BillPaper({ invoice, data: provided }: { invoice: Invoic
   const ctx = ctxOf(data);
   const currency = data.settings.currency;
   const rates = invoiceRates(ctx, invoice);
-  const tenant = tenantOfRoom(data.tenants, invoice.room) || data.tenants.find((item) => item.name === invoice.tenant);
-  const people = residentPeople(data.tenants);
-  const rooms = residentRoomCount(data.tenants);
+  // ຜູ້ເຊົ່າ ແລະ ຈຳນວນຄົນຂອງເດືອນໃນໃບບິນ (ບໍ່ແມ່ນລາຍຊື່ປັດຈຸບັນ)
+  const monthTenants = tenantsForMonth(ctx, invoice.year, invoice.month);
+  const tenant = tenantForInvoice(ctx, invoice);
+  const people = residentPeople(monthTenants);
+  const rooms = residentRoomCount(monthTenants);
   const roomPeople = tenant ? tenantPeople(tenant) : 0;
   const away = !!tenant && (tenant.stayStatus || "resident") === "away";
 
@@ -69,17 +72,17 @@ export default function BillPaper({ invoice, data: provided }: { invoice: Invoic
       detail: roomPeople
         ? `${money(rates.waterTotal, currency)} ÷ ${people} ຄົນ × ${roomPeople} ຄົນ`
         : `${money(rates.waterTotal, currency)} ÷ ${people} ຄົນ`,
-      value: waterCostFor(ctx, invoice.room, rates)
+      value: waterCostFor(ctx, invoice.room, rates, invoice.year, invoice.month)
     },
     {
       label: "ຄ່າຂີ້ເຫຍື້ອ",
       detail: `${money(rates.trashTotal, currency)} ÷ ${rooms} ຫ້ອງ`,
-      value: trashCostFor(ctx, invoice.room, rates)
+      value: trashCostFor(ctx, invoice.room, rates, invoice.year, invoice.month)
     },
     {
       label: "ຄ່າບໍລິການສ່ວນກາງ",
       detail: `${money(rates.serviceFee, currency)} ÷ ${rooms} ຫ້ອງ`,
-      value: serviceCostFor(ctx, invoice.room, rates)
+      value: serviceCostFor(ctx, invoice.room, rates, invoice.year, invoice.month)
     },
     { label: "ຄ່າສ້ອມແປງ", detail: repairDetail, value: invoiceRepair(ctx, invoice) },
     {

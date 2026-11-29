@@ -24,6 +24,13 @@ export const tenantOfRoom = (tenants: Tenant[], roomNo: string) =>
 
 const isAway = (t: Tenant) => (t.stayStatus || "resident") === "away";
 
+/** ລາຍຊື່ຜູ້ເຊົ່າຂອງເດືອນນັ້ນ — ຖ້າເດືອນນັ້ນຍັງບໍ່ໄດ້ແກ້ ໃຫ້ໃຊ້ລາຍຊື່ປັດຈຸບັນ */
+export function tenantsForMonth(ctx: ComputeCtx, year?: number, month?: number): Tenant[] {
+  if (year === undefined || month === undefined) return ctx.tenants;
+  const list = (ctx.settings.tenantsByMonth || {})[ratesKeyOf(year, month)];
+  return Array.isArray(list) ? list : ctx.tenants;
+}
+
 export function residentPeople(tenants: Tenant[]): number {
   return tenants.reduce((sum, t) => sum + (isAway(t) ? 0 : tenantPeople(t)), 0);
 }
@@ -63,27 +70,30 @@ export function ratesForMonth(settings: AppData["settings"], year: number, month
   return out;
 }
 
-export function waterCostFor(ctx: ComputeCtx, roomNo: string, rates: Rates): number {
-  const tenant = tenantOfRoom(ctx.tenants, roomNo);
+export function waterCostFor(ctx: ComputeCtx, roomNo: string, rates: Rates, year?: number, month?: number): number {
+  const tenants = tenantsForMonth(ctx, year, month);
+  const tenant = tenantOfRoom(tenants, roomNo);
   if (!tenant || isAway(tenant)) return 0;
   const total = Number(rates.waterTotal ?? ctx.settings.waterTotal ?? 0);
-  const people = residentPeople(ctx.tenants);
+  const people = residentPeople(tenants);
   return people ? Math.round((total / people) * tenantPeople(tenant)) : 0;
 }
 
-export function trashCostFor(ctx: ComputeCtx, roomNo: string, rates: Rates): number {
-  const tenant = tenantOfRoom(ctx.tenants, roomNo);
+export function trashCostFor(ctx: ComputeCtx, roomNo: string, rates: Rates, year?: number, month?: number): number {
+  const tenants = tenantsForMonth(ctx, year, month);
+  const tenant = tenantOfRoom(tenants, roomNo);
   if (!tenant || isAway(tenant)) return 0;
   const total = Number(rates.trashTotal ?? ctx.settings.trashTotal ?? 0);
-  const rooms = residentRoomCount(ctx.tenants);
+  const rooms = residentRoomCount(tenants);
   return rooms ? Math.round(total / rooms) : 0;
 }
 
-export function serviceCostFor(ctx: ComputeCtx, roomNo: string, rates: Rates): number {
-  const tenant = tenantOfRoom(ctx.tenants, roomNo);
+export function serviceCostFor(ctx: ComputeCtx, roomNo: string, rates: Rates, year?: number, month?: number): number {
+  const tenants = tenantsForMonth(ctx, year, month);
+  const tenant = tenantOfRoom(tenants, roomNo);
   if (!tenant || isAway(tenant)) return 0;
   const total = Number(rates.serviceFee ?? ctx.settings.serviceFee ?? 0);
-  const rooms = residentRoomCount(ctx.tenants);
+  const rooms = residentRoomCount(tenants);
   return rooms ? Math.round(total / rooms) : 0;
 }
 
@@ -99,9 +109,10 @@ export function otherFeesTotal(settings: AppData["settings"], year: number, mont
 }
 
 export function extraFeesShareFor(ctx: ComputeCtx, roomNo: string, year: number, month: number): number {
-  const tenant = tenantOfRoom(ctx.tenants, roomNo);
+  const tenants = tenantsForMonth(ctx, year, month);
+  const tenant = tenantOfRoom(tenants, roomNo);
   if (!tenant || isAway(tenant)) return 0;
-  const rooms = residentRoomCount(ctx.tenants);
+  const rooms = residentRoomCount(tenants);
   return rooms ? Math.round(otherFeesTotal(ctx.settings, year, month) / rooms) : 0;
 }
 
@@ -125,16 +136,22 @@ export const invoiceRepair = (ctx: ComputeCtx, inv: Invoice) => repairCostFor(ct
 
 export const invoiceRates = (ctx: ComputeCtx, inv: Invoice) => ratesForMonth(ctx.settings, inv.year, inv.month);
 
+/** ຜູ້ເຊົ່າຂອງໃບບິນ — ໃຊ້ລາຍຊື່ຂອງເດືອນນັ້ນກ່ອນ */
+export function tenantForInvoice(ctx: ComputeCtx, inv: Invoice): Tenant | null {
+  const tenants = tenantsForMonth(ctx, inv.year, inv.month);
+  return tenantOfRoom(tenants, inv.room) || tenants.find((item) => item.name === inv.tenant) || null;
+}
+
 export function invoiceTotal(ctx: ComputeCtx, inv: Invoice): number {
   const rates = invoiceRates(ctx, inv);
   return (
     Number(inv.rent || 0) +
-    serviceCostFor(ctx, inv.room, rates) +
+    serviceCostFor(ctx, inv.room, rates, inv.year, inv.month) +
     Number(inv.other || 0) +
     extraFeesShareFor(ctx, inv.room, inv.year, inv.month) +
     Number(inv.kwh || 0) * rates.electricRate +
-    waterCostFor(ctx, inv.room, rates) +
-    trashCostFor(ctx, inv.room, rates) +
+    waterCostFor(ctx, inv.room, rates, inv.year, inv.month) +
+    trashCostFor(ctx, inv.room, rates, inv.year, inv.month) +
     invoiceRepair(ctx, inv)
   );
 }
@@ -234,10 +251,10 @@ export function yearTotals(ctx: ComputeCtx, year: number): YearTotals {
       monthKwh += usedKwh;
       monthM3 += Number(inv.m3) || 0;
       elecCost += usedKwh * rates.electricRate;
-      const water = waterCostFor(ctx, inv.room, rates);
+      const water = waterCostFor(ctx, inv.room, rates, year, month);
       waterCost += water;
       monthWater += water;
-      monthTrash += trashCostFor(ctx, inv.room, rates);
+      monthTrash += trashCostFor(ctx, inv.room, rates, year, month);
     });
     kwh += monthKwh;
     m3 += monthM3;

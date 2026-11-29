@@ -39,6 +39,7 @@ import {
   serviceCostFor,
   sortRoomsByNo,
   tenantOfRoom,
+  tenantsForMonth,
   tenantPeople,
   trashCostFor,
   waterCostFor
@@ -62,11 +63,17 @@ export default function Meter() {
   const ctx = useMemo(() => ctxOf(data), [data]);
   const { year, month: monthNumber } = month;
   const currency = data.settings.currency;
+  // ໃຊ້ຜູ້ເຊົ່າ ແລະ ຈຳນວນຄົນຂອງເດືອນທີ່ກຳລັງຈົດມິເຕີ (ການແກ້ໄຂໃນໜ້າຜູ້ເຊົ່າຈະມີຜົນທັນທີ)
+  const monthTenants = useMemo(() => tenantsForMonth(ctx, year, monthNumber), [ctx, year, monthNumber]);
+  const tenantNameByRoom = useMemo(
+    () => new Map(monthTenants.map((item) => [String(item.room), item.name])),
+    [monthTenants]
+  );
 
   const rooms = useMemo(() => sortRoomsByNo(data.rooms), [data.rooms]);
   const [roomNo, setRoomNo] = useState<string>(rooms[0]?.no || "");
   const room = rooms.find((item) => item.no === roomNo) || rooms[0];
-  const tenant = room ? tenantOfRoom(data.tenants, room.no) : null;
+  const tenant = room ? tenantOfRoom(monthTenants, room.no) : null;
 
   const rates = ratesForMonth(data.settings, year, monthNumber);
   const invoices = monthInvoices(ctx, monthNumber, year);
@@ -95,9 +102,9 @@ export default function Meter() {
 
   const rent = Number(rates.rent) || 0;
   const elecCost = elecUsage * rates.electricRate;
-  const waterCost = room ? waterCostFor(ctx, room.no, rates) : 0;
-  const trashCost = room ? trashCostFor(ctx, room.no, rates) : 0;
-  const serviceCost = room ? serviceCostFor(ctx, room.no, rates) : 0;
+  const waterCost = room ? waterCostFor(ctx, room.no, rates, year, monthNumber) : 0;
+  const trashCost = room ? trashCostFor(ctx, room.no, rates, year, monthNumber) : 0;
+  const serviceCost = room ? serviceCostFor(ctx, room.no, rates, year, monthNumber) : 0;
   const repairCost = room ? repairCostFor(ctx, room.no, `${year}-${String(monthNumber).padStart(2, "0")}`) : 0;
   const extraShare = room ? extraFeesShareFor(ctx, room.no, year, monthNumber) : 0;
   const total = rent + elecCost + waterCost + trashCost + serviceCost + repairCost + extraShare + Number(otherFee || 0);
@@ -105,8 +112,8 @@ export default function Meter() {
   const recordedCount = rooms.filter((item) => invoices.some((invoice) => invoice.room === item.no)).length;
   const recordedPct = rooms.length ? Math.round((recordedCount / rooms.length) * 100) : 0;
 
-  const people = residentPeople(data.tenants);
-  const occupiedRooms = residentRoomCount(data.tenants);
+  const people = residentPeople(monthTenants);
+  const occupiedRooms = residentRoomCount(monthTenants);
   const repairItems = room
     ? repairItemsFor(ctx, room.no, `${year}-${String(monthNumber).padStart(2, "0")}`)
     : [];
@@ -284,7 +291,7 @@ export default function Meter() {
                 <Select
                   label="ເລືອກຫ້ອງ"
                   leftSection={<IconHome size={15} />}
-                  data={rooms.map((item) => ({ value: item.no, label: `ຫ້ອງ ${item.no}${item.tenant ? " · " + item.tenant : ""}` }))}
+                  data={rooms.map((item) => ({ value: item.no, label: `ຫ້ອງ ${item.no}${tenantNameByRoom.get(String(item.no)) ? " · " + tenantNameByRoom.get(String(item.no)) : ""}` }))}
                   value={room?.no || null}
                   onChange={(value) => setRoomNo(value || "")}
                   searchable
@@ -503,7 +510,7 @@ export default function Meter() {
         <div className="mtr-list mtr-cards">
           {rooms.map((item) => {
             const invoice = invoices.find((entry) => entry.room === item.no);
-            const tenantRow = tenantOfRoom(data.tenants, item.no);
+            const tenantRow = tenantOfRoom(monthTenants, item.no);
             const active = item.no === room?.no;
             return (
               <Box
@@ -531,8 +538,8 @@ export default function Meter() {
 
                 <Box className="rep-main">
                   <Group gap={8} wrap="nowrap" className="rep-title-row">
-                    <Text className={`rep-title${item.tenant ? "" : " is-empty"}`} fw={600}>
-                      {item.tenant || "ຫ້ອງວ່າງ"}
+                    <Text className={`rep-title${tenantRow ? "" : " is-empty"}`} fw={600}>
+                      {tenantRow?.name || "ຫ້ອງວ່າງ"}
                     </Text>
                   </Group>
                   <Text size="xs" c="var(--text-muted)" mt={2} className="mtr-card-meta">

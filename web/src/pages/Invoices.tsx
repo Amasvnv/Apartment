@@ -38,10 +38,10 @@ import PageHeader from "../components/PageHeader";
 import { useAuth } from "../auth/auth";
 import { useStore } from "../data/store";
 import type { Invoice, Tenant } from "../data/types";
-import { ctxOf, invoiceStats, invoiceTotal, monthInvoices } from "../lib/compute";
+import { ctxOf, invoiceStats, invoiceTotal, monthInvoices, tenantsForMonth } from "../lib/compute";
 import { arrearsDetail, arrearsItems } from "../lib/arrears";
 import { emptyInvoice, logActivity, removeInvoice, upsertInvoice } from "../lib/dataOps";
-import { invoiceNoLabel, money, monthLabel, num } from "../lib/format";
+import { invoiceNoLabel, money, monthLabel, num, ratesKeyOf } from "../lib/format";
 import { notifyStatus } from "../lib/notify";
 
 const GRADIENTS = {
@@ -73,7 +73,8 @@ export default function Invoices() {
   const missing = data.rooms.filter((room) => room.status === "occupied" && !list.some((invoice) => invoice.room === room.no));
 
   // ຫ້ອງທີ່ຜູ້ເຊົ່າໄປເຮັດວຽກຕ່າງແຂວງ — ບໍ່ຖືກຄິດຄ່ານ້ຳປະປາ, ຄ່າຂີ້ເຫຍື້ອ ແລະ ຄ່າບໍລິການ
-  const awayRooms = data.tenants
+  const monthTenants = useMemo(() => tenantsForMonth(ctx, year, monthNumber), [ctx, year, monthNumber]);
+  const awayRooms = monthTenants
     .filter((tenant) => tenant.stayStatus === "away")
     .map((tenant) => tenant.room)
     .sort((a, b) => String(a).localeCompare(String(b), "lo", { numeric: true }));
@@ -169,8 +170,10 @@ export default function Invoices() {
   const generate = async () => {
     if (!missing.length) return;
     const ok = await commit((draft) => {
+      // ໃຊ້ລາຍຊື່ຜູ້ເຊົ່າຂອງເດືອນນີ້ (ການແກ້ໄຂໃນໜ້າຜູ້ເຊົ່າຕ້ອງມີຜົນກັບໃບບິນ)
+      const monthList = draft.settings.tenantsByMonth?.[ratesKeyOf(year, monthNumber)] ?? draft.tenants;
       missing.forEach((room) => {
-        const tenant = draft.tenants.find((item): item is Tenant => String(item.room) === String(room.no)) || null;
+        const tenant = monthList.find((item): item is Tenant => String(item.room) === String(room.no)) || null;
         upsertInvoice(draft, emptyInvoice(year, monthNumber, room.no, tenant));
       });
       logActivity(draft, "invoices", "ສ້າງໃບບີນ", `${missing.length} ຫ້ອງ · ${monthLabel(monthNumber, year)}`);
@@ -278,7 +281,7 @@ export default function Invoices() {
           // ຍອດຄ້າງຈາກເດືອນກ່ອນຂອງຫ້ອງນີ້ (ຖືກບວກໃນໃບບີນປະຈຸບັນ)
           const carriedItems = arrearsItems(ctx, invoice);
           const carried = carriedItems.reduce((sum, item) => sum + item.amount, 0);
-          const rowTenant = data.tenants.find((tenant) => String(tenant.room) === String(invoice.room));
+          const rowTenant = monthTenants.find((tenant) => String(tenant.room) === String(invoice.room));
           const away = rowTenant?.stayStatus === "away";
           return (
             <Box key={invoice.no} className={`rep-row lift inv-row${invoice.paid ? " is-paid" : " is-unpaid"}`}>
@@ -289,7 +292,7 @@ export default function Invoices() {
               <Box className="rep-main">
                 <Group gap={8} wrap="nowrap" className="rep-title-row">
                   <Text className="rep-title" fw={600} c="var(--text-strong)">
-                    {invoice.tenant || "ບໍ່ມີຜູ້ເຊົ່າ"}
+                    {rowTenant?.name || invoice.tenant || "ບໍ່ມີຜູ້ເຊົ່າ"}
                   </Text>
                 </Group>
                 <Text size="xs" c="var(--text-muted)" mt={2}>

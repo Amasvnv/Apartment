@@ -169,8 +169,8 @@ function spendBreakdown(ctx: ReturnType<typeof ctxOf>, invoices: SpendInvoice[])
     const invRates = invoiceRates(ctx, inv);
     rent += Number(inv.rent) || 0;
     elec += (Number(inv.kwh) || 0) * invRates.electricRate;
-    water += waterCostFor(ctx, inv.room, invRates);
-    trash += trashCostFor(ctx, inv.room, invRates);
+    water += waterCostFor(ctx, inv.room, invRates, inv.year, inv.month);
+    trash += trashCostFor(ctx, inv.room, invRates, inv.year, inv.month);
     repair += invoiceRepair(ctx, inv);
     other += (Number(inv.service) || 0) + (Number(inv.other) || 0) + extraFeesShareFor(ctx, inv.room, inv.year, inv.month);
   });

@@ -105,7 +105,7 @@ export default function Reports() {
   const waterRows = monthsInChart.map((entry) => {
     const rates = ratesForMonth(ctx.settings, entry.year, entry.month);
     const cost = monthInvoices(ctx, entry.month, entry.year).reduce(
-      (sum, invoice) => sum + waterCostFor(ctx, invoice.room, rates),
+      (sum, invoice) => sum + waterCostFor(ctx, invoice.room, rates, entry.year, entry.month),
       0
     );
     return { label: MONTH_SHORT[entry.month - 1], costK: Math.round(cost / 1000) };
@@ -121,9 +121,9 @@ export default function Reports() {
       const rates = invoiceRates(ctx, invoice);
       totals.rent += Number(invoice.rent) || 0;
       totals.electric += (Number(invoice.kwh) || 0) * rates.electricRate;
-      totals.water += waterCostFor(ctx, invoice.room, rates);
-      totals.trash += trashCostFor(ctx, invoice.room, rates);
-      totals.service += serviceCostFor(ctx, invoice.room, rates);
+      totals.water += waterCostFor(ctx, invoice.room, rates, invoice.year, invoice.month);
+      totals.trash += trashCostFor(ctx, invoice.room, rates, invoice.year, invoice.month);
+      totals.service += serviceCostFor(ctx, invoice.room, rates, invoice.year, invoice.month);
       totals.extra += (Number(invoice.other) || 0) + extraFeesShareFor(ctx, invoice.room, invoice.year, invoice.month);
     });
     return [
