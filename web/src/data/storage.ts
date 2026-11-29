@@ -660,10 +660,9 @@ export interface LoadedData {
 export async function loadData(): Promise<LoadedData> {
   const config = readConfig();
   if (config) {
-    // ບໍ່ມີ token ແລະ ບໍ່ໄດ້ຢູ່ໃນເສັ້ນທາງເກົ່າ → ຍັງບໍ່ຕ້ອງຍິງ request (apt-api ຈະຕອບ 401)
-    if (!readToken() && !isLegacyMode()) {
-      return { data: loadCached() || seedData(), mode: "local", rev: 0 };
-    }
+    // ບໍ່ມີ token ກໍ່ຍັງຕ້ອງລອງໂຫຼດ: apt-api ຈະ 401 (ຈຶ່ງອອກໄປໜ້າ login) ແລະ ຖ້າ
+    // function ຍັງບໍ່ມີ ຈະຕົກມາ PostgREST ເອງ — ບໍ່ດັ່ງນັ້ນ ເວັບຈະສະແດງຂໍ້ມູນຕົວຢ່າງ
+    // ຫຼັງ latch 3 ນາທີໝົດອາຍຸ ແລະ ການແກ້ໄຂຈະບໍ່ລົງຖານຈິງ.
     try {
       const data = await loadSupabase(config);
       return { data, mode: "supabase", rev: data.rev || 0 };
