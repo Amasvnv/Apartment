@@ -185,6 +185,11 @@ function spendBreakdown(ctx: ReturnType<typeof ctxOf>, invoices: SpendInvoice[])
   ].filter((segment) => segment.value > 0);
 }
 
+const SPEND_REPAIR = "ສ້ອມແປງ";
+
+/** ລຳດັບການ໌ດລາຍຈ່າຍ ໃນໜ້າພາບລວມ */
+const SPEND_ORDER = ["ຄ່າເຊົ່າ", "ຄ່າໄຟຟ້າ", "ຄ່ານ້ຳປະປາ", "ຄ່າຂີ້ເຫຍື້ອ", SPEND_REPAIR, "ຄ່າອື່ນໆ"];
+
 type TrendRow = { label: string; total: number; paid: number };
 
 function RevenueTrend({ rows, highlightIndex }: { rows: TrendRow[]; highlightIndex: number }) {
@@ -455,7 +460,22 @@ export default function Overview() {
 
   const monthSpend = useMemo(() => spendBreakdown(ctx, list), [ctx, list]);
   const yearSpend = useMemo(() => spendBreakdown(ctx, yearList), [ctx, yearList]);
-  const activeSpend = spendScope === "month" ? monthSpend : yearSpend;
+  // ການ໌ດ "ສ້ອມແປງ" ສະແດງສະເໝີ ເມື່ອມີໃບບີນ ເຖິງຈະບໍ່ມີຄ່າສ້ອມແປງເດືອນນັ້ນ
+  const activeSpend = useMemo(() => {
+    const segments = spendScope === "month" ? monthSpend : yearSpend;
+    const hasInvoices = spendScope === "month" ? list.length > 0 : yearList.length > 0;
+    if (!hasInvoices || segments.some((segment) => segment.name === SPEND_REPAIR)) return segments;
+    return SPEND_ORDER.filter(
+      (name) => segments.some((segment) => segment.name === name) || name === SPEND_REPAIR
+    ).map(
+      (name) =>
+        segments.find((segment) => segment.name === name) ?? {
+          name: SPEND_REPAIR,
+          value: 0,
+          color: SPEND_COLORS.repair
+        }
+    );
+  }, [spendScope, monthSpend, yearSpend, list.length, yearList.length]);
   const activeSpendTotal = activeSpend.reduce((sum, segment) => sum + segment.value, 0);
   const yearSpendTotal = yearSpend.reduce((sum, segment) => sum + segment.value, 0);
 
