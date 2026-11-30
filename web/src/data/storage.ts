@@ -1,3 +1,4 @@
+import { latestInvoiceMonth } from "../lib/compute";
 import { defaultSettings, seedData } from "./seed";
 import type { AppData, DbMode, Invoice, Repair, Room, Tenant } from "./types";
 
@@ -233,6 +234,13 @@ export function normalizeData(raw: Partial<AppData> | null | undefined): AppData
     repairs: Array.isArray(raw?.repairs) ? raw!.repairs! : [],
     rev: Number(raw?.rev) || 0
   };
+  // `settings.current` ບໍ່ໄດ້ຖືກບັນທຶກລົງຖານ (payload ບໍ່ມີ current) ຈຶ່ງຄ້າງຢູ່ຄ່າເລີ່ມຕົ້ນ 2026-11 ຕະຫຼອດ
+  // ເຮັດໃຫ້ໜ້າລາຍງານ/ມິເຕີເປີດມາເປັນເດືອນເກົ່າ ທັງໆທີ່ມີໃບບິນເດືອນໃໝ່ແລ້ວ → ໃຫ້ຕາມເດືອນຫຼ້າສຸດທີ່ມີຂໍ້ມູນ
+  const latest = latestInvoiceMonth(base);
+  const current = base.settings.current;
+  if (latest && (!current || latest.year * 12 + latest.month > current.year * 12 + current.month)) {
+    base.settings.current = { year: latest.year, month: latest.month };
+  }
   return base;
 }
 
