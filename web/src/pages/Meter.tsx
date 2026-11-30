@@ -48,6 +48,9 @@ import { emptyInvoice, logActivity, upsertInvoice } from "../lib/dataOps";
 import { invoiceNoLabel, money, monthKey, monthLabel, num } from "../lib/format";
 import { notifyStatus } from "../lib/notify";
 
+// ອ່ານຕົວເລກຈາກຊ່ອງກອກ ໂດຍບໍ່ຕັດເລກ 0 ນຳໜ້າ (ຕົວຄັ່ນ comma ຖືກຕັດອອກ)
+const readingValue = (text: string) => Number(String(text).replace(/[^\d]/g, "")) || 0;
+
 const initials = (name: string) =>
   name
     .trim()
@@ -86,19 +89,22 @@ export default function Meter() {
   const prevElecReading = Number(readings[monthKey(prevYear, prevMonth)] ?? room?.meterElec ?? 0);
   const prevWaterReading = Number(room?.meterWater ?? 0);
 
-  const [elecReading, setElecReading] = useState<number>(prevElecReading + (existing?.kwh || 0));
-  const [waterReading, setWaterReading] = useState<number>(prevWaterReading + (existing?.m3 || 0));
+  // ເກັບເປັນຂໍ້ຄວາມ ເພື່ອໃຫ້ເລກ 0 ນຳໜ້າທີ່ພິມຍັງຢູ່ (ເລກທີ່ໃຊ້ຄິດໄລ່ແຍກອອກມາທາງ `readingValue`)
+  const [elecReading, setElecReading] = useState<string>(String(prevElecReading + (existing?.kwh || 0)));
+  const [waterReading, setWaterReading] = useState<string>(String(prevWaterReading + (existing?.m3 || 0)));
   const [otherFee, setOtherFee] = useState<number>(existing?.other || 0);
 
   useEffect(() => {
-    setElecReading(prevElecReading + (existing?.kwh || 0));
-    setWaterReading(prevWaterReading + (existing?.m3 || 0));
+    setElecReading(String(prevElecReading + (existing?.kwh || 0)));
+    setWaterReading(String(prevWaterReading + (existing?.m3 || 0)));
     setOtherFee(existing?.other || 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomNo, monthNumber, year, existing?.no]);
 
-  const elecUsage = Math.max(0, Number(elecReading || 0) - prevElecReading);
-  const waterUsage = Math.max(0, Number(waterReading || 0) - prevWaterReading);
+  const elecReadingValue = readingValue(elecReading);
+  const waterReadingValue = readingValue(waterReading);
+  const elecUsage = Math.max(0, elecReadingValue - prevElecReading);
+  const waterUsage = Math.max(0, waterReadingValue - prevWaterReading);
 
   const rent = Number(rates.rent) || 0;
   const elecCost = elecUsage * rates.electricRate;
@@ -248,11 +254,11 @@ export default function Meter() {
       upsertInvoice(draft, invoice);
       if (!draft.settings.meterReadings) draft.settings.meterReadings = {};
       if (!draft.settings.meterReadings[room.no]) draft.settings.meterReadings[room.no] = {};
-      draft.settings.meterReadings[room.no][monthKey(year, monthNumber)] = Number(elecReading) || 0;
+      draft.settings.meterReadings[room.no][monthKey(year, monthNumber)] = elecReadingValue;
       const targetRoom = draft.rooms.find((item) => item.no === room.no);
       if (targetRoom) {
-        targetRoom.meterElec = Number(elecReading) || 0;
-        targetRoom.meterWater = Number(waterReading) || 0;
+        targetRoom.meterElec = elecReadingValue;
+        targetRoom.meterWater = waterReadingValue;
       }
       logActivity(draft, "meter", "ຈົດມິເຕີ", `ຫ້ອງ ${room.no} · ${monthLabel(monthNumber, year)} · ${num(elecUsage)} kWh`);
     });
@@ -330,9 +336,10 @@ export default function Meter() {
                   <NumberInput
                     label="ເລກໃໝ່"
                     value={elecReading}
-                    onChange={(value) => setElecReading(Number(value) || 0)}
+                    onChange={(value) => setElecReading(value === "" ? "" : String(value))}
                     min={0}
                     thousandSeparator=","
+                    trimLeadingZeroesOnBlur={false}
                     disabled={!canEdit("meter")}
                   />
                   <div className="mtr-meter-foot">
@@ -357,9 +364,10 @@ export default function Meter() {
                   <NumberInput
                     label="ເລກໃໝ່"
                     value={waterReading}
-                    onChange={(value) => setWaterReading(Number(value) || 0)}
+                    onChange={(value) => setWaterReading(value === "" ? "" : String(value))}
                     min={0}
                     thousandSeparator=","
+                    trimLeadingZeroesOnBlur={false}
                     disabled={!canEdit("meter")}
                   />
                   <div className="mtr-meter-foot">
