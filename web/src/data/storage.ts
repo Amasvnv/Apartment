@@ -219,6 +219,7 @@ function normalizeSettings(raw: Partial<AppData["settings"]> | null | undefined)
     extraFeesByMonth: { ...(raw?.extraFeesByMonth || {}) },
     tenantsByMonth: { ...(raw?.tenantsByMonth || {}) },
     meterReadings: { ...(raw?.meterReadings || {}) },
+    deliveries: Array.isArray(raw?.deliveries) ? raw!.deliveries! : [],
     activity: Array.isArray(raw?.activity) ? raw!.activity! : [],
     users: Array.isArray(raw?.users) && raw!.users!.length ? raw!.users! : defaultSettings().users,
     current: raw?.current || defaultSettings().current
@@ -437,6 +438,7 @@ function supabasePayload(data: AppData) {
       monthNotes: data.settings.monthNotes,
       monthNotes2: data.settings.monthNotes2,
       meterReadings: data.settings.meterReadings,
+      deliveries: data.settings.deliveries || [],
       activity: (data.settings.activity || []).slice(0, 500),
       users: data.settings.users
     }

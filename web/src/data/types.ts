@@ -61,6 +61,23 @@ export interface Repair {
   note: string;
 }
 
+export type DeliveryChannel = "whatsapp" | "line" | "sms" | "call" | "print" | "other";
+
+/** ບັນທຶກການສົ່ງໃບບິນໃຫ້ລູກຄ້າ */
+export interface DeliveryRecord {
+  id: string;
+  room: string;
+  tenant: string;
+  phone: string;
+  /** ວັນທີສົ່ງ (YYYY-MM-DD) */
+  date: string;
+  /** ເດືອນຂອງໃບບິນທີ່ສົ່ງ */
+  year: number;
+  month: number;
+  channel: DeliveryChannel;
+  note: string;
+}
+
 export interface AptUser {
   id: string;
   name: string;
@@ -117,6 +134,7 @@ export interface Apartment {
   extraFeesByMonth: Record<string, ExtraFee[]>;
   tenantsByMonth: Record<string, Tenant[]>;
   meterReadings: Record<string, Record<string, number>>;
+  deliveries: DeliveryRecord[];
   activity: ActivityItem[];
   users: AptUser[];
   current: { year: number; month: number };

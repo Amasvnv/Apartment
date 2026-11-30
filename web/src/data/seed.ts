@@ -20,6 +20,7 @@ export const defaultSettings = (): Apartment => ({
   extraFeesByMonth: {},
   tenantsByMonth: {},
   meterReadings: {},
+  deliveries: [],
   activity: [],
   users: [
     {

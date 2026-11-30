@@ -4,6 +4,7 @@ import AppFrame from "./components/AppFrame";
 import Activity from "./pages/Activity";
 import BillCheck from "./pages/BillCheck";
 import Database from "./pages/Database";
+import Deliveries from "./pages/Deliveries";
 import InvoicePrint from "./pages/InvoicePrint";
 import Invoices from "./pages/Invoices";
 import Login from "./pages/Login";
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="/tenants" element={<Tenants />} />
         <Route path="/invoices" element={<Invoices />} />
         <Route path="/reports" element={<Reports />} />
+        <Route path="/deliveries" element={<Deliveries />} />
         <Route path="/repairs" element={<Repairs />} />
         <Route path="/activity" element={<Activity />} />
         <Route path="/users" element={<Users />} />

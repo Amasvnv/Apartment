@@ -7,6 +7,7 @@ import {
   IconLayoutDashboard,
   IconReceipt2,
   IconSearch,
+  IconSend,
   IconSettings,
   IconTools,
   IconUserShield,
@@ -38,6 +39,13 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "invoices", label: "ໃບບີນເກັບເງິນ", path: "/invoices", icon: IconReceipt2, badge: "invoices", group: "operations", primary: true },
   { key: "rooms", label: "ຫ້ອງພັກ", path: "/rooms", icon: IconBuilding, group: "operations" },
   { key: "tenants", label: "ຜູ້ເຊົ່າ", path: "/tenants", icon: IconUsers, group: "operations", primary: true },
+  {
+    key: "deliveries",
+    label: "ສົ່ງໃບບິນໃຫ້ລູກຄ້າ",
+    path: "/deliveries",
+    icon: IconSend,
+    group: "operations"
+  },
   { key: "repairs", label: "ສ້ອມແປງ", path: "/repairs", icon: IconTools, badge: "repairs", group: "operations" },
   { key: "bill-check", label: "ກວດເບິ່ງບີນ", path: "/bill-check", icon: IconSearch, group: "system" },
   { key: "activity", label: "ການເຄື່ອນໄຫວ", path: "/activity", icon: IconHistory, group: "system" },
