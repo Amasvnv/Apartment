@@ -16,16 +16,19 @@ import {
   IconCalendarStats,
   IconCircleCheck,
   IconFileInvoice,
+  IconFileTypePdf,
   IconPrinter,
   IconReceipt2,
   IconSearch,
   IconShieldLock
 } from "@tabler/icons-react";
+import { notifications } from "@mantine/notifications";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import BillPaper from "../components/BillPaper";
 import { ctxOf, invoiceTotal } from "../lib/compute";
-import { money, monthLabel } from "../lib/format";
+import { invoiceNoLabel, money, monthLabel } from "../lib/format";
+import { savePdf } from "../lib/pdf";
 import { fetchPublicBill, normalizeData, readConfig, type PublicBillPayload } from "../data/storage";
 import type { AppData, Invoice, Repair, Room, Tenant } from "../data/types";
 
@@ -142,6 +145,7 @@ export default function BillCheck() {
   const [payload, setPayload] = useState<PublicBillPayload | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const code = query.trim();
@@ -188,6 +192,23 @@ export default function BillCheck() {
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     setQuery(room.trim());
+  };
+
+  const downloadPdf = async () => {
+    if (!invoice) return;
+    setBusy(true);
+    try {
+      const label = invoiceNoLabel(invoice.no).trim();
+      await savePdf(label || `ໃບບີນ-ຫ້ອງ-${invoice.room}-${invoice.year}-${invoice.month}`);
+    } catch (err) {
+      notifications.show({
+        color: "red",
+        title: "ສ້າງ PDF ບໍ່ສຳເລັດ",
+        message: err instanceof Error ? err.message : String(err)
+      });
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -333,11 +354,22 @@ export default function BillCheck() {
                       ປະຈຳເດືອນ {monthLabel(invoice.month, invoice.year)} · ລວມ {money(total, data.settings.currency)}
                     </Text>
                   </Box>
-                  <Group gap={8} wrap="nowrap">
+                  <Group gap={8} wrap="wrap">
                     <span className={`bc-status${settled ? " is-paid" : " is-due"}`}>
                       <IconCircleCheck size={13} />
                       {settled ? "ຊຳລະແລ້ວ" : "ຍັງບໍ່ຊຳລະ"}
                     </span>
+                    <Button
+                      variant="white"
+                      size="xs"
+                      radius="md"
+                      leftSection={<IconFileTypePdf size={14} />}
+                      title="ດາວໂຫຼດໃບບີນເປັນໄຟລ໌ PDF"
+                      loading={busy}
+                      onClick={downloadPdf}
+                    >
+                      ດາວໂຫຼດ PDF
+                    </Button>
                     <Button variant="white" size="xs" radius="md" leftSection={<IconPrinter size={14} />} onClick={() => window.print()}>
                       ພິມ
                     </Button>
