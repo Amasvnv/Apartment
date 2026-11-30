@@ -45,6 +45,7 @@ import { useAuth } from "../auth/auth";
 import { useStore } from "../data/store";
 import type { StayStatus, Tenant } from "../data/types";
 import { money, monthLabel, num, ratesKeyOf } from "../lib/format";
+import { ctxOf, tenantsForMonth } from "../lib/compute";
 import { logActivity, syncRoomsFromTenants } from "../lib/dataOps";
 import { notifyStatus } from "../lib/notify";
 
@@ -97,7 +98,7 @@ export default function Tenants() {
   const key = ratesKeyOf(year, monthNumber);
   const isLiveMonth = key === ratesKeyOf(data.settings.current.year, data.settings.current.month);
   const isMonthSaved = !!data.settings.tenantsByMonth?.[key];
-  const monthTenants = data.settings.tenantsByMonth?.[key] ?? data.tenants;
+  const monthTenants = tenantsForMonth(ctxOf(data), year, monthNumber);
 
   const byRoom = (a: Tenant, b: Tenant) =>
     String(a.room).localeCompare(String(b.room), undefined, { numeric: true });
@@ -191,7 +192,7 @@ export default function Tenants() {
     setSavingForm(true);
     const ok = await commit((draft) => {
       if (!draft.settings.tenantsByMonth) draft.settings.tenantsByMonth = {};
-      const list = [...(draft.settings.tenantsByMonth[key] ?? draft.tenants)];
+      const list = [...tenantsForMonth(ctxOf(draft), year, monthNumber)];
       const index = list.findIndex((tenant) => String(tenant.room) === String(editingRoom ?? form.room));
       const next = { ...form, room: String(form.room) };
       if (index >= 0) list[index] = next;
@@ -228,7 +229,7 @@ export default function Tenants() {
     setConfirmState("busy");
     const ok = await commit((draft) => {
       if (!draft.settings.tenantsByMonth) draft.settings.tenantsByMonth = {};
-      const list = (draft.settings.tenantsByMonth[key] ?? draft.tenants).filter(
+      const list = tenantsForMonth(ctxOf(draft), year, monthNumber).filter(
         (item) => String(item.room) !== String(pending.room)
       );
       draft.settings.tenantsByMonth[key] = list;
@@ -327,7 +328,7 @@ export default function Tenants() {
           </Group>
           <Text size="xs" c="var(--text-muted)">
             {monthLabel(monthNumber, year)} ·{" "}
-            {isMonthSaved ? "ບັນທຶກແຍກຂອງເດືອນນີ້ແລ້ວ" : "ສະແດງຈາກທະບຽນຫຼັກ"} · ຮຽງຕາມຫ້ອງ
+            {isMonthSaved ? "ບັນທຶກແຍກຂອງເດືອນນີ້ແລ້ວ" : "ສືບຕໍ່ຈາກທະບຽນເດືອນກ່ອນ"} · ຮຽງຕາມຫ້ອງ
           </Text>
         </Group>
 

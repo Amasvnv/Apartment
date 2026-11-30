@@ -1,5 +1,5 @@
 import type { AppData, Invoice, Rates, Room, Tenant } from "../data/types";
-import { ratesKeyOf } from "./format";
+import { parseMonthKey, ratesKeyOf } from "./format";
 
 export interface ComputeCtx {
   settings: AppData["settings"];
@@ -24,11 +24,31 @@ export const tenantOfRoom = (tenants: Tenant[], roomNo: string) =>
 
 const isAway = (t: Tenant) => (t.stayStatus || "resident") === "away";
 
-/** ລາຍຊື່ຜູ້ເຊົ່າຂອງເດືອນນັ້ນ — ຖ້າເດືອນນັ້ນຍັງບໍ່ໄດ້ແກ້ ໃຫ້ໃຊ້ລາຍຊື່ປັດຈຸບັນ */
+/**
+ * ລາຍຊື່ຜູ້ເຊົ່າຂອງເດືອນນັ້ນ — ຖ້າເດືອນນັ້ນຍັງບໍ່ມີ snapshot ໃຫ້ສືບຕໍ່ຈາກ snapshot ຂອງເດືອນຫຼ້າສຸດ
+ * ກ່ອນໜ້າ ເພື່ອໃຫ້ເດືອນໃໝ່ (ເຊັ່ນ ມັງກອນ 2027) ມີຂໍ້ມູນຕໍ່ເນື່ອງ ບໍ່ຕົກໄປທະບຽນຫຼັກເກົ່າ.
+ */
 export function tenantsForMonth(ctx: ComputeCtx, year?: number, month?: number): Tenant[] {
   if (year === undefined || month === undefined) return ctx.tenants;
-  const list = (ctx.settings.tenantsByMonth || {})[ratesKeyOf(year, month)];
-  return Array.isArray(list) ? list : ctx.tenants;
+  const map = ctx.settings.tenantsByMonth || {};
+  const exact = map[ratesKeyOf(year, month)];
+  if (Array.isArray(exact)) return exact;
+
+  const target = Number(year) * 12 + Number(month);
+  let bestIndex = -Infinity;
+  let best: Tenant[] | null = null;
+  Object.keys(map).forEach((key) => {
+    const list = map[key];
+    if (!Array.isArray(list)) return;
+    const parsed = parseMonthKey(key);
+    if (!parsed) return;
+    const index = parsed.year * 12 + parsed.month;
+    if (index < target && index > bestIndex) {
+      bestIndex = index;
+      best = list;
+    }
+  });
+  return best ?? ctx.tenants;
 }
 
 export function residentPeople(tenants: Tenant[]): number {

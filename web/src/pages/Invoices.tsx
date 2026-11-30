@@ -41,7 +41,7 @@ import type { Invoice, Tenant } from "../data/types";
 import { ctxOf, invoiceStats, invoiceTotal, monthInvoices, tenantsForMonth } from "../lib/compute";
 import { arrearsDetail, arrearsItems } from "../lib/arrears";
 import { emptyInvoice, logActivity, removeInvoice, upsertInvoice } from "../lib/dataOps";
-import { invoiceNoLabel, money, monthLabel, num, ratesKeyOf } from "../lib/format";
+import { invoiceNoLabel, money, monthLabel, num } from "../lib/format";
 import { notifyStatus } from "../lib/notify";
 
 const GRADIENTS = {
@@ -171,7 +171,7 @@ export default function Invoices() {
     if (!missing.length) return;
     const ok = await commit((draft) => {
       // ໃຊ້ລາຍຊື່ຜູ້ເຊົ່າຂອງເດືອນນີ້ (ການແກ້ໄຂໃນໜ້າຜູ້ເຊົ່າຕ້ອງມີຜົນກັບໃບບິນ)
-      const monthList = draft.settings.tenantsByMonth?.[ratesKeyOf(year, monthNumber)] ?? draft.tenants;
+      const monthList = tenantsForMonth(ctxOf(draft), year, monthNumber);
       missing.forEach((room) => {
         const tenant = monthList.find((item): item is Tenant => String(item.room) === String(room.no)) || null;
         upsertInvoice(draft, emptyInvoice(year, monthNumber, room.no, tenant));
