@@ -2025,12 +2025,18 @@ a {
 /* ---------- ຟອມຜູ້ເຊົ່າ ---------- */
 
 .ten-modal {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border-radius: 22px;
+  /* ຄວາມສູງຄົງທີ່ຕາມໜ້າຈໍທີ່ເຫັນຈິງ (dvh) ເພື່ອໃຫ້ປຸ່ມບັນທຶກຢູ່ໃນຈໍສະເໝີ */
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
 }
 
 .tenm-head {
   position: relative;
+  flex: none;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -2093,8 +2099,14 @@ a {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  max-height: calc(100vh - 220px);
+  flex: 1 1 auto;
+  min-height: 0;
+  /* ຄວາມສູງສູງສຸດຂອງເນື້ອທີ່ເລື່ອນ ໃຫ້ຫົວ + ທ້າຍຟອມຢູ່ໃນຈໍສະເໝີ */
+  max-height: calc(100vh - 180px);
+  max-height: calc(100dvh - 180px);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 16px 18px 18px;
 }
 
@@ -2308,6 +2320,7 @@ a {
 }
 
 .tenm-foot {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2336,7 +2349,6 @@ a {
 
   .tenm-body {
     padding: 14px;
-    max-height: calc(100vh - 200px);
   }
 
   .tenm-aside {
