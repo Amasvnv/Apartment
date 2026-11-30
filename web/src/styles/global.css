@@ -796,10 +796,16 @@ a {
 /* ---------- ຟອມແຈ້ງຊ່ອມ ---------- */
 
 .rep-modal {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
+  /* ຄວາມສູງຕາມໜ້າຈໍທີ່ເຫັນຈິງ ເພື່ອບໍ່ໃຫ້ປຸ່ມບັນທຶກຖືກຕັດອອກນອກຈໍ */
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
 }
 
 .rep-modal-header {
+  flex: none;
   padding: 16px 22px 12px;
   border-bottom: 1px solid var(--hairline);
 }
@@ -811,8 +817,13 @@ a {
 }
 
 .rep-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
   max-height: calc(100vh - 110px);
+  max-height: calc(100dvh - 110px);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 16px 22px 20px;
 }
 
@@ -973,9 +984,14 @@ a {
 }
 
 .rep-form-footer {
-  margin-top: 2px;
-  padding-top: 12px;
+  /* ຕິດຢູ່ທ້າຍພື້ນທີ່ເລື່ອນ ໃຫ້ປຸ່ມບັນທຶກເຫັນໄດ້ສະເໝີໃນມືຖື */
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 2px -22px -20px;
+  padding: 12px 22px 16px;
   border-top: 1px solid var(--hairline);
+  background: var(--surface);
 }
 
 /* ---------- ຢືນຢັນການລຶບ ---------- */
@@ -1513,6 +1529,11 @@ a {
 @media (max-width: 48em) {
   .rep-modal-body {
     padding: 12px 14px 16px;
+  }
+
+  .rep-form-footer {
+    margin: 2px -14px -16px;
+    padding: 12px 14px 14px;
   }
 
   .rep-section {
@@ -2912,11 +2933,17 @@ a {
 /* ---------- ຟອມຫ້ອງພັກ ---------- */
 
 .rm-modal {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border-radius: 20px;
+  /* ຄວາມສູງຕາມໜ້າຈໍທີ່ເຫັນຈິງ (dvh) ເພື່ອໃຫ້ປຸ່ມບັນທຶກຢູ່ໃນຈໍສະເໝີ */
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
 }
 
 .rm-modal-head {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 11px;
@@ -2969,6 +2996,11 @@ a {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 16px 18px 18px;
 }
 
@@ -2992,6 +3024,7 @@ a {
 }
 
 .rm-modal-foot {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -5488,11 +5521,17 @@ a {
 /* ---------- ຟອມຜູ້ໃຊ້ ---------- */
 
 .usr-form-modal {
+  display: flex;
+  flex-direction: column;
   border-radius: 20px;
   overflow: hidden;
+  /* ຄວາມສູງຕາມໜ້າຈໍທີ່ເຫັນຈິງ (dvh) ເພື່ອໃຫ້ປຸ່ມບັນທຶກຢູ່ໃນຈໍສະເໝີ */
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
 }
 
 .usr-form-modal-head {
+  flex: none;
   padding: 15px 18px;
   border-bottom: 1px solid var(--hairline);
   background: linear-gradient(180deg, var(--brand-softer), var(--surface));
@@ -5505,6 +5544,11 @@ a {
 }
 
 .usr-form-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 15px 18px 18px;
 }
 
@@ -5757,7 +5801,14 @@ a {
 }
 
 .usr-form-foot {
-  padding-top: 2px;
+  /* ຕິດຢູ່ທ້າຍພື້ນທີ່ເລື່ອນ ໃຫ້ປຸ່ມບັນທຶກເຫັນໄດ້ສະເໝີໃນມືຖື */
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0 -18px -18px;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--hairline);
+  background: var(--surface);
 }
 
 /* ---------- ກວດໃບບີນ (ສາທາລະນະ) ---------- */
@@ -6574,6 +6625,11 @@ a {
     padding: 12px;
   }
 
+  .usr-form-foot {
+    margin: 0 -12px -12px;
+    padding: 12px;
+  }
+
   .usr-form-sec {
     padding: 11px;
   }
@@ -6614,5 +6670,60 @@ a {
 
   .rp-legend-value {
     font-size: 10.5px;
+  }
+}
+
+/* ---------- ຟອມບັນທຶກການສົ່ງໃບບິນ ---------- */
+
+.del-modal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  /* ຄວາມສູງຕາມໜ້າຈໍທີ່ເຫັນຈິງ (dvh) ເພື່ອໃຫ້ປຸ່ມບັນທຶກຢູ່ໃນຈໍສະເໝີ */
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+}
+
+.del-modal-header {
+  flex: none;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.del-modal-header .mantine-Modal-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.del-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 14px 18px 18px;
+}
+
+.del-form-foot {
+  /* ຕິດຢູ່ທ້າຍພື້ນທີ່ເລື່ອນ ໃຫ້ປຸ່ມບັນທຶກເຫັນໄດ້ສະເໝີໃນມືຖື */
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0 -18px -18px;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--hairline);
+  background: var(--surface);
+}
+
+@media (max-width: 48em) {
+  .del-modal-body {
+    padding: 12px 12px 14px;
+  }
+
+  .del-form-foot {
+    margin: 0 -12px -14px;
+    padding: 12px 12px 14px;
   }
 }

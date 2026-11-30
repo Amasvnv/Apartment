@@ -413,6 +413,7 @@ export default function Deliveries() {
         centered
         radius="lg"
         title={editingId ? "ແກ້ໄຂການສົ່ງໃບບິນ" : "ບັນທຶກການສົ່ງໃບບິນ"}
+        classNames={{ content: "del-modal", header: "del-modal-header", body: "del-modal-body" }}
       >
         <Stack gap="md">
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
@@ -474,7 +475,7 @@ export default function Deliveries() {
             value={form.note}
             onChange={(event) => setForm((current) => ({ ...current, note: event.currentTarget.value }))}
           />
-          <Group justify="space-between" gap="sm" wrap="wrap">
+          <Group justify="space-between" gap="sm" wrap="wrap" className="del-form-foot">
             <Text size="xs" c="var(--text-muted)">
               ເລືອກຫ້ອງແລ້ວ ຊື່ ແລະ ເບີໂທຈະຖືກເຕີມໃຫ້ອັດຕະໂນມັດ
             </Text>
