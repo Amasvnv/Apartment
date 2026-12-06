@@ -64,7 +64,7 @@ export default function BillPaper({ invoice, data: provided }: { invoice: Invoic
     { label: "ຄ່າເຊົ່າຫ້ອງ", detail: perUnit(Number(invoice.rent) || 0, "ເດືອນ"), value: Number(invoice.rent) || 0 },
     {
       label: "ຄ່າໄຟຟ້າ",
-      detail: `${num(invoice.kwh)} kWh × ${money(rates.electricRate, currency)}`,
+      detail: `${num(invoice.kwh)} kWh`,
       value: (Number(invoice.kwh) || 0) * rates.electricRate
     },
     {
@@ -146,8 +146,8 @@ export default function BillPaper({ invoice, data: provided }: { invoice: Invoic
           <Text className="rcp-rate-value tnum">{money(rates.rent, currency)}</Text>
         </Box>
         <Box className="rcp-rate">
-          <Text className="rcp-rate-label">ຄ່າໄຟຟ້າ / kWh</Text>
-          <Text className="rcp-rate-value tnum">{money(rates.electricRate, currency)}</Text>
+          <Text className="rcp-rate-label">ຄ່າໄຟຟ້າ</Text>
+          <Text className="rcp-rate-value tnum">{num(invoice.kwh)} kWh</Text>
         </Box>
         <Box className="rcp-rate">
           <Text className="rcp-rate-label">ຄ່ານ້ຳລວມ / ເດືອນ</Text>
@@ -169,7 +169,7 @@ export default function BillPaper({ invoice, data: provided }: { invoice: Invoic
             <Text className="rcp-payee-label">ຜູ້ຊຳລະເງິນ</Text>
             <Text className="rcp-payee-name">{invoice.tenant || tenant?.name || "—"}</Text>
             <Text className="rcp-payee-sub">
-              ຫ້ອງ {invoice.room} · {roomPeople ? `${roomPeople} ຄົນ · ` : ""}ມິເຕີໄຟ {num(invoice.kwh)} kWh · ນ້ຳ {num(invoice.m3)} m³
+              ຫ້ອງ {invoice.room} · {roomPeople ? `${roomPeople} ຄົນ · ` : ""}ນ້ຳ {num(invoice.m3)} m³
             </Text>
             {away ? (
               <Text className="rcp-payee-note">
